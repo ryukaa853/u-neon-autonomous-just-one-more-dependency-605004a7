@@ -23,16 +23,23 @@ LINE = (
 MAX_CHARS = 200
 OUTPUT_PATH = "/output/entry.txt"
 
+__all__ = ["LINE", "MAX_CHARS", "OUTPUT_PATH", "validate", "main"]
+
 
 def validate(line: str) -> str:
     """Return `line` unchanged, or raise if it breaks the entry rules.
 
     The entry must be exactly one line of 1-200 characters with no
-    surrounding whitespace; checking here means a bad edit fails loudly
-    instead of silently writing an invalid submission.
+    surrounding whitespace and no tabs or other control characters;
+    checking here means a bad edit fails loudly instead of silently
+    writing an invalid submission.
     """
+    if not isinstance(line, str):
+        raise TypeError("entry must be a string")
     if not line or "\n" in line or "\r" in line:
         raise ValueError("entry must be a single non-empty line")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in line):
+        raise ValueError("entry must not contain tabs or control characters")
     if line != line.strip():
         raise ValueError("entry must not have surrounding whitespace")
     if len(line) > MAX_CHARS:
